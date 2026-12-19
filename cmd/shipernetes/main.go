@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/TeoPasc/bridge/internal/api"
-	"github.com/TeoPasc/bridge/internal/demo"
+	"github.com/YOUR_GITHUB_USER/shipernetes/internal/api"
+	"github.com/YOUR_GITHUB_USER/shipernetes/internal/demo"
 )
 
 func main() {
@@ -19,6 +19,6 @@ func main() {
 	}
 
 	handler := api.NewMux(demo.Entities())
-	log.Printf("bridge listening on %s (demo mode)", *addr)
+	log.Printf("Shipernetes listening on http://localhost%s (demo mode)", *addr)
 	log.Fatal(http.ListenAndServe(*addr, handler))
 }

@@ -5,7 +5,7 @@ package demo
 import (
 	"fmt"
 
-	"github.com/TeoPasc/bridge/internal/mapper"
+	"github.com/YOUR_GITHUB_USER/shipernetes/internal/mapper"
 )
 
 func Entities() []mapper.Entity {

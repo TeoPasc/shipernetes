@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipernetes</title>
+<style>
+  :root {
+    --ok: #3fb68b; --warn: #ef9f27; --crit: #e24b4a;
+    --ink: #d7e0f5; --dim: #8f9bb8; --panel: #101a33; --line: #2b3a5e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-color: #070b17;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 120px 80px, #cfd8ff, transparent),
+      radial-gradient(1.5px 1.5px at 180px 150px, #fff, transparent),
+      radial-gradient(1px 1px at 70px 170px, #cfd8ff, transparent);
+    background-size: 200px 200px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: 3px; font-weight: 600; }
+  .sub { color: var(--dim); font-size: 13px; }
+  .seg { display: flex; gap: 6px; }
+  button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #5b79b8; }
+  button.on { border-color: #6aa3ff; color: #9ec2ff; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .window {
+    position: relative; overflow: hidden; border: 4px solid #3b4a6b; border-radius: 28px;
+    background: #0b1020; padding: 22px 14px 26px; display: flex; justify-content: center;
+    box-shadow: inset 0 0 40px rgba(60,90,160,.25);
+  }
+  .ship {
+    width: 100%; max-width: 480px; padding: 48px 16px 18px;
+    background: linear-gradient(#1b2848, #121b34);
+    clip-path: polygon(50% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
+  }
+  .deck { display: flex; align-items: center; gap: 10px; background: #0d1530; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  .deck .name { width: 92px; flex: none; font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crew { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+  .dot.sel { border-color: #fff; }
+  .dot.crit { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(226,75,74,.75); } 50% { box-shadow: 0 0 0 7px rgba(226,75,74,0); } }
+  .engines { height: 6px; margin: 4px 28% 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #6aa3ff, transparent); opacity: .7; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .panel h2 { margin: 0 0 8px; font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #0d1530; border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 22px; font-weight: 600; }
+  .stat span { font-size: 12px; color: var(--dim); }
+  .alert { border: 1px solid var(--crit); background: rgba(226,75,74,.12); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; color: #f5a3a2; }
+  .alert.ok { border-color: var(--ok); background: rgba(63,182,139,.1); color: #8fdcc0; }
+  .alert.off { border-color: var(--warn); background: rgba(239,159,39,.1); color: #f3c981; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .list button { text-align: left; display: flex; align-items: center; gap: 8px; }
+  .chip { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  dl { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 4px 8px; }
+  dt { color: var(--dim); } dd { margin: 0; overflow-wrap: anywhere; }
+  .stations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .muted { color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>SHIPERNETES</h1>
+      <div class="sub" id="shipname">Connecting...</div>
+    </div>
+    <div class="seg" role="group" aria-label="View mode">
+      <button id="mb" class="on">Bridge</button>
+      <button id="me">Engineering</button>
+    </div>
+  </header>
+
+  <div id="banner" class="alert off">Contacting the ship...</div>
+
+  <div class="grid">
+    <div>
+      <div class="window"><div class="ship" id="ship"></div></div>
+      <div class="stations" id="stations"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>Ship status</h2>
+        <div class="stats">
+          <div class="stat"><b id="n-ok">0</b><span>On duty</span></div>
+          <div class="stat"><b id="n-warn">0</b><span>Warning</span></div>
+          <div class="stat"><b id="n-crit">0</b><span>Critical</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Damage control</h2>
+        <div class="list" id="crit"></div>
+      </div>
+      <div class="panel">
+        <h2>Selected</h2>
+        <div id="detail" class="muted">Tap a crew dot to inspect it.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var COLORS = ["#3fb68b", "#ef9f27", "#e24b4a"];
+  var LABELS = {
+    on_duty: "On duty", boarding: "Boarding", fire_on_deck: "Fire on deck",
+    out_of_power: "Out of power", disembarking: "Disembarking"
+  };
+  var STATIONS = ["Helm", "Engineering", "Sensors", "Comms", "Tactical", "Navigation", "Ship's log", "Damage control"];
+  var mode = "bridge", data = [], selected = null, offline = false;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function label(e) { return LABELS[e.status] || e.status; }
+  function name(e) { return e.ref && e.ref.name ? e.ref.name : e.id; }
+  function $(id) { return document.getElementById(id); }
+
+  function render() {
+    var eng = mode === "engineering";
+    var decks = data.filter(function (e) { return e.kind === "deck"; });
+    var crew = data.filter(function (e) { return e.kind === "crew"; });
+    var counts = [0, 0, 0];
+    crew.forEach(function (c) { counts[Math.min(c.severity, 2)]++; });
+
+    $("shipname").textContent = data.length
+      ? (eng ? "cluster " : "Ship ") + (data[0].ref.cluster || "unknown")
+      : "No data";
+    $("n-ok").textContent = counts[0];
+    $("n-warn").textContent = counts[1];
+    $("n-crit").textContent = counts[2];
+
+    var b = $("banner");
+    if (offline) {
+      b.className = "alert off"; b.textContent = "Lost contact with the API. Retrying...";
+    } else if (counts[2] > 0) {
+      b.className = "alert";
+      b.textContent = "Red alert: " + counts[2] + " crew " + (counts[2] === 1 ? "member needs" : "members need") + " attention.";
+    } else {
+      b.className = "alert ok"; b.textContent = "All systems nominal.";
+    }
+
+    var known = {};
+    var html = "";
+    function dots(list) {
+      return list.map(function (c) {
+        var sev = Math.min(c.severity, 2);
+        var cls = "dot" + (sev === 2 ? " crit" : "") + (selected === c.id ? " sel" : "");
+        return '<button class="' + cls + '" data-id="' + esc(c.id) + '" style="background:' + COLORS[sev] +
+          '" title="' + esc(eng ? name(c) : label(c)) + '" aria-label="' + esc(name(c) + ": " + label(c)) + '"></button>';
+      }).join("");
+    }
+    decks.forEach(function (d, i) {
+      known[d.ref.name] = true;
+      var mine = crew.filter(function (c) { return c.parentId === d.ref.name; });
+      html += '<div class="deck"><div class="name" title="' + esc(d.ref.name) + '">' +
+        esc(eng ? d.ref.name : "Deck " + (i + 1)) + '</div><div class="crew">' + dots(mine) + "</div></div>";
+    });
+    var loose = crew.filter(function (c) { return !known[c.parentId]; });
+    if (loose.length) {
+      html += '<div class="deck"><div class="name">Unassigned</div><div class="crew">' + dots(loose) + "</div></div>";
+    }
+    $("ship").innerHTML = html + '<div class="engines"></div>';
+
+    var trouble = crew.filter(function (c) { return c.severity >= 2; });
+    $("crit").innerHTML = trouble.length
+      ? trouble.map(function (c) {
+          return '<button data-id="' + esc(c.id) + '"><span class="chip" style="background:' + COLORS[2] + '"></span>' +
+            esc(eng ? name(c) : label(c) + " · " + name(c)) + "</button>";
+        }).join("")
+      : '<div class="muted">No fires on board.</div>';
+
+    var s = data.filter(function (e) { return e.id === selected; })[0];
+    $("detail").innerHTML = s
+      ? "<dl><dt>Name</dt><dd>" + esc(name(s)) + "</dd><dt>Status</dt><dd>" + esc(label(s)) +
+        "</dd><dt>Kind</dt><dd>" + esc(s.ref.kind) + "</dd><dt>Namespace</dt><dd>" + esc(s.ref.namespace || "-") +
+        "</dd><dt>Cluster</dt><dd>" + esc(s.ref.cluster) + "</dd><dt>Version</dt><dd>" + esc(s.version) + "</dd></dl>"
+      : "Tap a crew dot to inspect it.";
+  }
+
+  function setMode(m) {
+    mode = m;
+    $("mb").className = m === "bridge" ? "on" : "";
+    $("me").className = m === "engineering" ? "on" : "";
+    render();
+  }
+
+  function load() {
+    fetch("/api/state", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { data = d || []; offline = false; render(); })
+      .catch(function () { offline = true; render(); });
+  }
+
+  $("mb").onclick = function () { setMode("bridge"); };
+  $("me").onclick = function () { setMode("engineering"); };
+  document.addEventListener("click", function (ev) {
+    var t = ev.target.closest("[data-id]");
+    if (t) { selected = t.getAttribute("data-id"); render(); }
+  });
+  $("stations").innerHTML = STATIONS.map(function (s) {
+    return '<button disabled title="Coming soon">' + esc(s) + "</button>";
+  }).join("");
+
+  load();
+  setInterval(load, 2000);
+})();
+</script>
+</body>
+</html>
