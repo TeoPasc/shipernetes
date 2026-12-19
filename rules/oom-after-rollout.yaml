@@ -1,0 +1,16 @@
+# Draft rule format. The Go engine does not load YAML yet (planned for M2);
+# this file documents the target shape for community-contributed rules.
+id: oom-after-rollout
+cause: Out of memory after rollout
+base_confidence: 0.6
+match:
+  last_terminated_reason: OOMKilled
+boosts:
+  - when: rollout_minutes_ago <= 60
+    add: 0.25
+  - when: mem_usage / mem_limit >= 0.9
+    add: 0.1
+penalties:
+  - when: mem_usage / mem_limit < 0.5
+    subtract: 0.3
+actions: [rollback, raise-memory-limit, restart]

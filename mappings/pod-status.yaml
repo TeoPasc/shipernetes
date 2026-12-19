@@ -1,0 +1,16 @@
+# Draft status mapping: Kubernetes state -> crew status (loaded from M2).
+- when: terminating
+  status: disembarking
+  severity: 0
+- when: last_terminated_reason == OOMKilled
+  status: out_of_power
+  severity: 2
+- when: waiting_reason == CrashLoopBackOff
+  status: fire_on_deck
+  severity: 2
+- when: phase == Running and ready
+  status: on_duty
+  severity: 0
+- default:
+  status: boarding
+  severity: 1
