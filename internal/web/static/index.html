@@ -5,218 +5,204 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shipernetes</title>
 <style>
-  :root {
-    --ok: #3fb68b; --warn: #ef9f27; --crit: #e24b4a;
-    --ink: #d7e0f5; --dim: #8f9bb8; --panel: #101a33; --line: #2b3a5e;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; color: var(--ink);
-    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    background-color: #070b17;
-    background-image:
-      radial-gradient(1px 1px at 20px 30px, #fff, transparent),
-      radial-gradient(1px 1px at 120px 80px, #cfd8ff, transparent),
-      radial-gradient(1.5px 1.5px at 180px 150px, #fff, transparent),
-      radial-gradient(1px 1px at 70px 170px, #cfd8ff, transparent);
-    background-size: 200px 200px;
-  }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  h1 { margin: 0; font-size: 20px; letter-spacing: 3px; font-weight: 600; }
-  .sub { color: var(--dim); font-size: 13px; }
-  .seg { display: flex; gap: 6px; }
-  button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
-  button:hover:not(:disabled) { border-color: #5b79b8; }
-  button.on { border-color: #6aa3ff; color: #9ec2ff; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .window {
-    position: relative; overflow: hidden; border: 4px solid #3b4a6b; border-radius: 28px;
-    background: #0b1020; padding: 22px 14px 26px; display: flex; justify-content: center;
-    box-shadow: inset 0 0 40px rgba(60,90,160,.25);
-  }
-  .ship {
-    width: 100%; max-width: 480px; padding: 48px 16px 18px;
-    background: linear-gradient(#1b2848, #121b34);
-    clip-path: polygon(50% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
-  }
-  .deck { display: flex; align-items: center; gap: 10px; background: #0d1530; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-  .deck .name { width: 92px; flex: none; font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .crew { display: flex; flex-wrap: wrap; gap: 8px; }
-  .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
-  .dot.sel { border-color: #fff; }
-  .dot.crit { animation: pulse 1s infinite; }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(226,75,74,.75); } 50% { box-shadow: 0 0 0 7px rgba(226,75,74,0); } }
-  .engines { height: 6px; margin: 4px 28% 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #6aa3ff, transparent); opacity: .7; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-  .panel h2 { margin: 0 0 8px; font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stat { background: #0d1530; border-radius: 8px; padding: 8px 10px; }
-  .stat b { display: block; font-size: 22px; font-weight: 600; }
-  .stat span { font-size: 12px; color: var(--dim); }
-  .alert { border: 1px solid var(--crit); background: rgba(226,75,74,.12); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; color: #f5a3a2; }
-  .alert.ok { border-color: var(--ok); background: rgba(63,182,139,.1); color: #8fdcc0; }
-  .alert.off { border-color: var(--warn); background: rgba(239,159,39,.1); color: #f3c981; }
-  .list { display: flex; flex-direction: column; gap: 6px; }
-  .list button { text-align: left; display: flex; align-items: center; gap: 8px; }
-  .chip { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  dl { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 4px 8px; }
-  dt { color: var(--dim); } dd { margin: 0; overflow-wrap: anywhere; }
-  .stations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .muted { color: var(--dim); font-size: 13px; }
+:root{--c:#5fe3ff;--b:#4f8cff;--v:#8a63ff;--ok:#46e0a8;--w:#ffb84d;--x:#ff5d73;--ink:#d9e6ff;--mu:#8aa0c8;--f:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;color:var(--ink);font:13px/1.45 "Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 20% 30%,#1a1246 0,transparent 55%),radial-gradient(ellipse at 80% 70%,#0b2c5a 0,transparent 55%),#03050e}
+#sky{position:fixed;inset:0;z-index:0}
+.pil{position:fixed;top:0;bottom:0;width:26px;z-index:1;pointer-events:none;background:linear-gradient(90deg,#05081a,#18214a 60%,#05081a);box-shadow:0 0 30px #000}
+.pil.a{left:25vw;transform:skewX(-6deg)}.pil.b{right:25vw;transform:skewX(6deg)}
+button,input,select{font:inherit;color:var(--ink);background:rgba(16,26,60,.7);border:1px solid rgba(95,227,255,.28);border-radius:5px;padding:3px 9px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--c);box-shadow:0 0 8px rgba(95,227,255,.35)}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.top{position:relative;z-index:5;height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(4,8,22,.75);border-bottom:1px solid rgba(95,227,255,.3);backdrop-filter:blur(8px);overflow:hidden;white-space:nowrap}
+.brand{font:600 15px var(--f);letter-spacing:.14em;color:var(--c)}.top small{color:var(--mu)}.top .sp{flex:1}
+.env{border:1px solid var(--v);color:#c9b8ff;padding:1px 8px;border-radius:10px}
+.lamp{width:9px;height:9px;border-radius:50%;background:var(--x);display:inline-block}.lamp.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#gs{width:170px}#bn{font-style:normal;color:var(--x)}
+main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(250px,24vw) 1fr minmax(250px,24vw);grid-template-rows:1fr minmax(260px,44vh);gap:16px;padding:14px;height:calc(100vh - 48px)}
+.holo{display:flex;flex-direction:column;min-height:0;background:rgba(7,13,32,.6);backdrop-filter:blur(10px);border:1px solid rgba(95,227,255,.35);border-radius:10px;box-shadow:0 0 24px rgba(79,140,255,.2),inset 0 0 30px rgba(95,227,255,.05);transition:transform .45s,filter .45s}
+#L{grid-row:1/3;grid-column:1;transform:perspective(1400px) rotateY(7deg);transform-origin:left}
+#R{grid-row:1/3;grid-column:3;transform:perspective(1400px) rotateY(-7deg);transform-origin:right}
+#I{grid-row:2;grid-column:2}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid rgba(95,227,255,.2)}
+.hd h2{margin:0;font:600 14px var(--f);letter-spacing:.08em;color:var(--c)}.hd span{display:flex;gap:6px}
+.bd{overflow:auto;padding:10px 12px;flex:1;min-height:0}
+.fb{display:none;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid rgba(95,227,255,.15)}
+.holo.xl{position:fixed;left:8%;top:9%;width:84%;height:80%;z-index:30;transform:none!important;resize:both;overflow:hidden;animation:pop .35s ease;box-shadow:0 0 70px rgba(95,227,255,.3)}
+.holo.xl .hd{cursor:move}.holo.xl .fb{display:flex}.holo.xl .bd{font-size:14px}
+body.xo .holo:not(.xl){filter:brightness(.5) blur(1px);transform:scale(.95)!important}
+.holo.min .bd,.holo.min .fb{display:none}
+@keyframes pop{from{opacity:.4;transform:scale(.88)}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.kv span{color:var(--mu)}.kv b{font-weight:500;overflow-wrap:anywhere}
+.mu{color:var(--mu)}.sep{height:1px;background:rgba(95,227,255,.2);margin:10px 0}
+h3{margin:12px 0 6px;font:600 12px var(--f);letter-spacing:.1em;color:var(--b)}
+.d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;flex:none}.d0{background:var(--ok)}.d1{background:var(--w)}.d2{background:var(--x);animation:fl 1.4s infinite}
+@keyframes fl{50%{opacity:.35}}
+.cat>button,.it{display:flex;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:3px 6px}
+.cat>button em{margin-left:auto;margin-right:8px;font-style:normal;color:var(--mu)}.it{padding-left:22px}.it.on{background:rgba(95,227,255,.16)}.na{opacity:.45}
+.al{display:flex;width:100%;text-align:left;gap:6px;align-items:center;margin-bottom:5px}.al b{font-weight:500}.al em{margin-left:auto;font-style:normal;color:var(--mu)}
+.sp1{width:100%;height:30px;display:block}.row{display:flex;align-items:center;gap:8px;margin-bottom:4px}.row span{width:78px;color:var(--mu)}.row b{width:42px;text-align:right;font-weight:500}
+.ih{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ih button{margin-left:auto}.ro{border:1px solid var(--w);color:var(--w);border-radius:10px;padding:0 8px;font-size:11px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.tabs button{border-radius:5px 5px 0 0;padding:2px 10px}.tabs .on{border-color:var(--c);color:var(--c);background:rgba(95,227,255,.12)}
+pre,.lg{margin:0;font:12px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}.lg{max-height:calc(100% - 34px);overflow:auto}
+.k{color:var(--c)}.s{color:#c9b8ff}.cm{color:var(--mu)}.ll.error{color:var(--x)}.ll.warn{color:var(--w)}.ll.info{color:#a9bddf}
+.lt{display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.tc{height:calc(100% - 66px);overflow:auto}
+.rn rect{fill:rgba(16,26,60,.9);stroke:var(--c);stroke-width:1}.rn text{fill:var(--ink);font-size:12px}.rn{cursor:pointer}.rn:hover rect{fill:rgba(95,227,255,.2)}
+.lnk{stroke:var(--b);stroke-width:1.2;fill:none;opacity:.7}
+#po{position:fixed;inset:0;z-index:50;background:rgba(2,4,12,.6);display:flex;justify-content:center;padding-top:14vh}
+#po[hidden]{display:none}#pb{width:min(560px,92vw);align-self:flex-start}#pb input{width:100%;padding:9px}#pr button{display:block;width:100%;text-align:left;border:0;border-radius:0}
+@media(max-width:900px){body{overflow:auto;height:auto}main{display:block;height:auto}.holo{margin-bottom:14px;max-height:75vh;transform:none!important}.pil{display:none}.holo.xl{left:2%;width:96%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>SHIPERNETES</h1>
-      <div class="sub" id="shipname">Connecting...</div>
-    </div>
-    <div class="seg" role="group" aria-label="View mode">
-      <button id="mb" class="on">Bridge</button>
-      <button id="me">Engineering</button>
-    </div>
-  </header>
-
-  <div id="banner" class="alert off">Contacting the ship...</div>
-
-  <div class="grid">
-    <div>
-      <div class="window"><div class="ship" id="ship"></div></div>
-      <div class="stations" id="stations"></div>
-    </div>
-    <div>
-      <div class="panel">
-        <h2>Ship status</h2>
-        <div class="stats">
-          <div class="stat"><b id="n-ok">0</b><span>On duty</span></div>
-          <div class="stat"><b id="n-warn">0</b><span>Warning</span></div>
-          <div class="stat"><b id="n-crit">0</b><span>Critical</span></div>
-        </div>
-      </div>
-      <div class="panel">
-        <h2>Damage control</h2>
-        <div class="list" id="crit"></div>
-      </div>
-      <div class="panel">
-        <h2>Selected</h2>
-        <div id="detail" class="muted">Tap a crew dot to inspect it.</div>
-      </div>
-    </div>
-  </div>
-</div>
+<canvas id="sky"></canvas><div class="pil a"></div><div class="pil b"></div>
+<header class="top">
+<b class="brand">KUBERNETES COMMAND DECK</b><small>Shipernetes</small>
+<select id="cl" aria-label="Cluster"></select>
+<select id="nsel" data-f="ns" aria-label="Namespace"><option value="">All namespaces</option></select>
+<span class="env" id="env">Demo</span><span class="sp"></span>
+<input id="gs" placeholder="Search resources" aria-label="Global search">
+<button id="pb0" title="Command palette">Ctrl K</button>
+<button title="Critical alerts">Alerts <i id="bn">0</i></button>
+<span class="mu">Operator</span><span class="lamp" id="conn" title="API connection"></span><span id="clk" class="mu"></span>
+</header>
+<main>
+<section class="holo" id="L"><div class="hd"><h2>Infrastructure</h2><span><button data-a="min" aria-label="Minimize">&minus;</button><button data-a="xl" aria-label="Expand">&#x2922;</button></span></div><div class="fb"></div><div class="bd" id="Lb"></div></section>
+<section class="holo" id="R"><div class="hd"><h2>Operations</h2><span><button data-a="min" aria-label="Minimize">&minus;</button><button data-a="xl" aria-label="Expand">&#x2922;</button></span></div><div class="fb"></div><div class="bd" id="Rb"></div></section>
+<section class="holo" id="I"><div class="hd"><h2>Resource inspector</h2><span><button data-a="min" aria-label="Minimize">&minus;</button><button data-a="xl" aria-label="Expand">&#x2922;</button></span></div><div class="fb"></div><div class="bd" id="Ib"></div></section>
+</main>
+<div id="po" hidden><div id="pb" class="holo"><input id="pi" placeholder="Find a resource or type a command" aria-label="Command palette"><div id="pr"></div></div></div>
 
 <script>
-(function () {
-  var COLORS = ["#3fb68b", "#ef9f27", "#e24b4a"];
-  var LABELS = {
-    on_duty: "On duty", boarding: "Boarding", fire_on_deck: "Fire on deck",
-    out_of_power: "Out of power", disembarking: "Disembarking"
-  };
-  var STATIONS = ["Helm", "Engineering", "Sensors", "Comms", "Tactical", "Navigation", "Ship's log", "Damage control"];
-  var mode = "bridge", data = [], selected = null, offline = false;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ST={on_duty:"Running",boarding:"Pending",fire_on_deck:"CrashLoopBackOff",out_of_power:"OOMKilled",disembarking:"Terminating"};
+const SN=["Healthy","Warning","Critical"],NA=["StatefulSets","DaemonSets","ReplicaSets","Services","Ingress","Gateway API","ConfigMaps","Secrets","Persistent Volumes","PV Claims","Jobs","CronJobs","Network Policies","Service Accounts","RBAC","Events","Custom Resources"];
+const TABS={Pod:["Overview","Describe","Logs","Events","YAML","Containers","Metrics","Networking","Storage","Related"],Node:["Overview","Describe","Events","YAML","Metrics","Related"],Deployment:["Overview","Describe","Events","YAML","Metrics","Related"],Namespace:["Overview","Events","YAML","Related"],Cluster:["Overview","Events","Related"]};
+let D=[],M={cl:{k:"Cluster",id:"cl",name:"-",sev:0,st:"Unknown"},nodes:[],pods:[],deps:[],nss:[]},sel="cl",tab="Overview",f={q:"",ns:"",st:""},open={Nodes:1,Pods:1},paused=false,online=false,sig="",picked=false;
+const ser={},logs={},dot=s=>`<i class="d d${s}"></i>`,mx=a=>Math.max(0,...a);
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-  function label(e) { return LABELS[e.status] || e.status; }
-  function name(e) { return e.ref && e.ref.name ? e.ref.name : e.id; }
-  function $(id) { return document.getElementById(id); }
+function model(){
+ const nodes=D.filter(e=>e.kind==="deck").map(e=>({k:"Node",id:e.id,name:e.ref.name,st:e.status==="on_duty"?"Ready":"NotReady",e}));
+ const pods=D.filter(e=>e.kind==="crew").map(e=>({k:"Pod",id:e.id,name:e.ref.name,ns:e.ref.namespace||"default",node:e.parentId,sev:Math.min(e.severity,2),st:ST[e.status]||e.status,e}));
+ const deps={},nss={};
+ pods.forEach(p=>{const n=p.name.replace(/-[a-z0-9]{1,5}$/,""),key=p.ns+"/"+n;
+  const d=deps[key]=deps[key]||{k:"Deployment",id:"dep:"+key,name:n,ns:p.ns,pods:[]};d.pods.push(p);p.dep=d;
+  (nss[p.ns]=nss[p.ns]||{k:"Namespace",id:"ns:"+p.ns,name:p.ns,pods:[]}).pods.push(p)});
+ const dl=Object.values(deps),nl=Object.values(nss);
+ dl.forEach(d=>{d.sev=mx(d.pods.map(p=>p.sev));d.st=d.sev?"Degraded":"Available"});
+ nl.forEach(n=>{n.sev=mx(n.pods.map(p=>p.sev));n.st="Active"});
+ nodes.forEach(n=>{n.pods=pods.filter(p=>p.node===n.name);n.sev=mx(n.pods.map(p=>p.sev))});
+ const cn=D.length?D[0].ref.cluster:"-";
+ M={cl:{k:"Cluster",id:"cl",name:cn,sev:mx(pods.map(p=>p.sev)),st:online?"Connected":"Offline"},nodes,pods,deps:dl,nss:nl};
+}
+const all=()=>[M.cl,...M.nodes,...M.nss,...M.deps,...M.pods],byId=id=>all().find(o=>o.id===id);
+const ok=o=>(!f.q||o.name.toLowerCase().includes(f.q.toLowerCase()))&&(!f.ns||!o.ns||o.ns===f.ns)&&(!f.st||String(o.sev)===f.st);
+const kids=o=>o.k==="Cluster"?M.nodes:o.pods||[];
+const dads=o=>o.k==="Pod"?[M.nodes.find(n=>n.name===o.node),o.dep,M.nss.find(n=>n.name===o.ns)].filter(Boolean):o.k==="Deployment"?[M.nss.find(n=>n.name===o.ns)].filter(Boolean):o.k==="Cluster"?[]:[M.cl];
+const kc=o=>o.k==="Cluster"?"kubectl cluster-info":`kubectl get ${o.k.toLowerCase()} ${o.name}${o.ns?" -n "+o.ns:""} -o yaml`;
 
-  function render() {
-    var eng = mode === "engineering";
-    var decks = data.filter(function (e) { return e.kind === "deck"; });
-    var crew = data.filter(function (e) { return e.kind === "crew"; });
-    var counts = [0, 0, 0];
-    crew.forEach(function (c) { counts[Math.min(c.severity, 2)]++; });
+function left(){
+ const c=M.cl,ov=[["Cluster",c.name],["Health",SN[c.sev]],["API server",online?"Reachable":"Unreachable"],["Version","\u2014"],["Provider","\u2014"],["Nodes",M.nodes.length],["Active namespaces",M.nss.length],["CPU / memory","\u2014"]];
+ const cats=[["Clusters",[c]],["Nodes",M.nodes],["Namespaces",M.nss],["Pods",M.pods],["Deployments",M.deps]];
+ $("#Lb").innerHTML=`<div class="kv">${ov.map(([k,v])=>`<span>${k}</span><b>${esc(v)}</b>`).join("")}</div><div class="sep"></div>`+
+ cats.map(([n,a])=>`<div class="cat"><button data-cat="${n}">${open[n]?"\u25be":"\u25b8"}&nbsp;${n}<em>${a.length}</em>${dot(mx(a.map(o=>o.sev)))}</button>${open[n]?a.filter(ok).map(o=>`<button class="it${sel===o.id?" on":""}" data-id="${esc(o.id)}">${dot(o.sev)}${esc(o.name)}</button>`).join("")||'<div class="mu it">No matches</div>':""}</div>`).join("")+
+ NA.map(n=>`<div class="cat na" title="Needs a live cluster connection"><button disabled>\u25b8&nbsp;${n}<em>\u2014</em></button></div>`).join("");
+}
+function sers(k,b,a){const s=ser[k]=ser[k]||Array.from({length:40},(_,i)=>b+Math.sin(i/4)*a+Math.random()*a);return s}
+function step(){Object.keys(ser).forEach(k=>{const s=ser[k];s.push(Math.max(3,Math.min(97,s[s.length-1]+(Math.random()-.5)*8)));if(s.length>40)s.shift()})}
+function spark(a,c="#5fe3ff"){const p=a.map((v,i)=>(i*120/(a.length-1)).toFixed(1)+","+(30-v*.3).toFixed(1)).join(" ");return `<svg class="sp1" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
+function spk(){
+ const g=[["CPU","cpu",40,8],["Memory","mem",55,6],["Disk","dsk",35,3],["Network","net",30,12]],t=[["Latency","lat",30,10,"#8a63ff"],["Error rate","err",10,5,"#ff5d73"]];
+ $("#spk").innerHTML=g.map(([n,k,b,a])=>{const s=sers("g"+k,b,a);return `<div class="row"><span>${n}</span><div style="flex:1">${spark(s)}</div><b>${s[s.length-1].toFixed(0)}%</b></div>`}).join("")+
+ t.map(([n,k,b,a,c])=>{const s=sers("g"+k,b,a);return `<div class="row"><span>${n}</span><div style="flex:1">${spark(s,c)}</div><b>${s[s.length-1].toFixed(0)}</b></div>`}).join("");
+}
+function right(){
+ const P=M.pods,c=s=>P.filter(p=>p.sev===s).length,rd=M.nodes.filter(n=>n.st==="Ready").length;
+ const al=P.filter(p=>p.sev>0&&ok(p)).sort((a,b)=>b.sev-a.sev);
+ $("#bn").textContent=c(2);
+ $("#Rb").innerHTML=`<h3>Cluster health</h3><div class="kv"><span>Nodes ready</span><b>${rd}/${M.nodes.length}</b><span>Pods healthy</span><b>${c(0)}/${P.length}</b><span>Pending</span><b>${P.filter(p=>p.st==="Pending").length}</b><span>Failed</span><b>${c(2)}</b><span>Restarts</span><b>\u2014</b></div>
+ <h3>Live alerts</h3>${al.map(p=>`<button class="al" data-id="${esc(p.id)}">${dot(p.sev)}<b>${p.st==="Pending"?"Pending pod":p.st}</b><span class="mu">${esc(p.name)}</span><em>${p.sev>1?"Critical":"Warning"}</em></button>`).join("")||'<div class="mu">No active alerts.</div>'}
+ <h3>Monitoring (simulated)</h3><div id="spk"></div><p class="mu">Charts are simulated until live metrics are connected.</p>`;
+ spk();
+}
 
-    $("shipname").textContent = data.length
-      ? (eng ? "cluster " : "Ship ") + (data[0].ref.cluster || "unknown")
-      : "No data";
-    $("n-ok").textContent = counts[0];
-    $("n-warn").textContent = counts[1];
-    $("n-crit").textContent = counts[2];
+function ylines(o){
+ const L=["# generated from Shipernetes state, not the full manifest","apiVersion: v1","kind: "+o.k,"metadata:","  name: "+o.name];
+ if(o.ns)L.push("  namespace: "+o.ns);if(o.e)L.push("  uid: "+o.e.id,'  resourceVersion: "'+o.e.version+'"');
+ L.push("status:","  phase: "+o.st);if(o.node)L.push("spec:","  nodeName: "+o.node);return L;
+}
+const yhl=l=>l.startsWith("#")?`<span class="cm">${esc(l)}</span>`:esc(l).replace(/^(\s*)([\w.-]+):(.*)$/,'$1<span class="k">$2</span>:<span class="s">$3</span>');
+function evs(o){return o.sev>1?[["Warning",o.st==="OOMKilled"?"OOMKilled":"BackOff",o.st==="OOMKilled"?"Container exceeded its memory limit":"Back-off restarting failed container"]]:o.st==="Pending"?[["Normal","Scheduled","Assigned to a node"],["Normal","Pulling","Pulling image"]]:[["Normal","Started","Started without errors"]]}
+function rel(o){
+ const P=dads(o),C=kids(o).slice(0,12),h=Math.max(P.length,C.length,1)*36+16,pos=(i,n)=>(h-n*36)/2+i*36+18;
+ const node=(n,x,y)=>`<g class="rn" data-id="${esc(n.id)}" transform="translate(${x},${y})"><rect width="160" height="26" y="-13" rx="4"/><text x="8" y="4">${esc((n.k+" "+n.name).slice(0,24))}</text></g>`;
+ const ln=(x1,y1,x2,y2)=>`<path class="lnk" d="M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}"/>`;
+ return `<svg viewBox="0 0 600 ${h}" style="width:100%;max-width:700px">${P.map((n,i)=>ln(160,pos(i,P.length),220,h/2)).join("")}${C.map((n,i)=>ln(380,h/2,440,pos(i,C.length))).join("")}${P.map((n,i)=>node(n,0,pos(i,P.length))).join("")}<g transform="translate(220,${h/2})"><rect width="160" height="30" y="-15" rx="4" fill="rgba(95,227,255,.2)" stroke="#5fe3ff"/><text x="8" y="4" fill="#fff" font-size="12">${esc((o.k+" "+o.name).slice(0,24))}</text></g>${C.map((n,i)=>node(n,440,pos(i,C.length))).join("")}</svg>${kids(o).length>12?`<p class="mu">Showing 12 of ${kids(o).length} related resources.</p>`:""}`;
+}
+function view(o,t){
+ const kv=a=>`<div class="kv">${a.map(([k,v])=>`<span>${k}</span><b>${esc(v)}</b>`).join("")}</div>`,soon='<p class="mu">Needs a live cluster connection (milestone M1). Nothing is invented here.</p>',D_="\u2014";
+ if(t==="Overview"){
+  const m={Pod:()=>[["Name",o.name],["Namespace",o.ns],["Cluster",M.cl.name],["Status",o.st],["Node",o.node],["IP address",D_],["Created",D_],["Restarts",D_],["Labels",D_],["Annotations",D_],["Owner",o.dep?"Deployment "+o.dep.name:D_]],
+  Node:()=>[["Name",o.name],["Status",o.st],["Pods",o.pods.length],["Critical pods",o.pods.filter(p=>p.sev>1).length],["Conditions",D_],["Capacity",D_],["Allocatable",D_]],
+  Deployment:()=>[["Name",o.name],["Namespace",o.ns],["Ready replicas",o.pods.filter(p=>p.sev===0).length+"/"+o.pods.length],["Strategy",D_],["Revisions",D_]],
+  Namespace:()=>[["Name",o.name],["Pods",o.pods.length],["Resource quotas",D_],["Limits",D_],["Policies",D_]],
+  Cluster:()=>[["Name",o.name],["Nodes",M.nodes.length],["Namespaces",M.nss.length],["Pods",M.pods.length],["Deployments",M.deps.length]]}[o.k]();
+  return kv(m)+(o.k==="Pod"?"":`<h3>Contains</h3>${kids(o).slice(0,40).map(c=>`<button class="al" style="width:auto;display:inline-flex" data-id="${esc(c.id)}">${dot(c.sev)}${esc(c.name)}</button>`).join(" ")}`);
+ }
+ if(t==="Describe")return `<pre>${esc(`Name:       ${o.name}\nKind:       ${o.k}\n${o.ns?"Namespace:  "+o.ns+"\n":""}Status:     ${o.st}\nSeverity:   ${SN[o.sev]}\nCluster:    ${M.cl.name}\n${o.node?"Node:       "+o.node+"\n":""}`)}</pre>${soon}`;
+ if(t==="YAML")return `<pre>${ylines(o).map(yhl).join("\n")}</pre>`;
+ if(t==="Events")return `<p class="mu">Simulated events derived from status.</p>`+evs(o).map(e=>`<div><b class="${e[0]==="Warning"?"ll warn":"ll info"}">${e[0]}</b> ${e[1]}: ${e[2]}</div>`).join("");
+ if(t==="Metrics")return [["CPU","cpu",40,8],["Memory","mem",55,6],["Network","net",30,12]].map(([n,k,b,a])=>`<div class="row"><span>${n}</span><div style="flex:1">${spark(sers(o.id+k,b,a))}</div></div>`).join("")+'<p class="mu">Simulated until live metrics are connected.</p>';
+ if(t==="Containers")return kv([["Container","app"],["State",o.st],["Ready",o.sev===0?"yes":"no"],["Restarts",D_],["Image",D_]])+soon;
+ if(t==="Related")return rel(o);
+ if(t==="Logs")return `<div class="lt"><input id="lq" placeholder="Search logs"><label><input type="checkbox" id="le"> Errors and warnings only</label><button id="lp">${paused?"Resume":"Pause"}</button><span class="mu">Simulated stream</span></div><div id="lg" class="lg"></div>`;
+ return soon;
+}
+function gen(o){const r=Math.random();let l="info",m='msg="request handled" path=/health status=200';
+ if(o.sev>1&&r<.5){l="error";m=o.st==="OOMKilled"?'msg="out of memory: container killed"':'msg="back-off restarting failed container"'}else if(r<.25){l="warn";m='msg="slow upstream" ms=480'}else if(r<.5)m='msg="cache refreshed" items=128';
+ return{t:new Date().toISOString().slice(11,23),l,m:"level="+l+" "+m}}
+const lline=x=>`<div class="ll ${x.l}">${esc(x.t)} ${esc(x.m)}</div>`;
+function lrender(){const b=logs[sel]||[],q=$("#lq").value.toLowerCase(),e=$("#le").checked;$("#lg").innerHTML=b.filter(x=>(!q||x.m.toLowerCase().includes(q))&&(!e||x.l!=="info")).map(lline).join("");$("#lg").scrollTop=1e9}
+function insp(){
+ const o=byId(sel)||M.cl,t=TABS[o.k];if(!t.includes(tab))tab=t[0];
+ $("#Ib").innerHTML=`<div class="ih">${dot(o.sev)}<b>${o.k}</b> ${esc(o.name)} <span class="mu">${esc(o.st)}</span><span class="ro" title="Write actions are disabled">Read-only</span><button data-copy>Copy kubectl</button></div><div class="tabs">${t.map(x=>`<button data-tab="${x}" class="${x===tab?"on":""}">${x}</button>`).join("")}</div><div class="tc">${view(o,tab)}</div>`;
+ if(tab==="Logs"){if(!logs[sel])logs[sel]=Array.from({length:30},()=>gen(o));$("#lq").oninput=$("#le").onchange=lrender;$("#lp").onclick=()=>{paused=!paused;$("#lp").textContent=paused?"Resume":"Pause"};lrender()}
+}
+const renderAll=()=>{left();right();insp()};
 
-    var b = $("banner");
-    if (offline) {
-      b.className = "alert off"; b.textContent = "Lost contact with the API. Retrying...";
-    } else if (counts[2] > 0) {
-      b.className = "alert";
-      b.textContent = "Red alert: " + counts[2] + " crew " + (counts[2] === 1 ? "member needs" : "members need") + " attention.";
-    } else {
-      b.className = "alert ok"; b.textContent = "All systems nominal.";
-    }
+function pal(on){const p=$("#po");p.hidden=!on;if(on){$("#pi").value="";pl("");$("#pi").focus()}}
+function pl(q){q=q.toLowerCase();const cm=[["Expand infrastructure","L"],["Expand operations","R"],["Expand inspector","I"]].filter(c=>c[0].toLowerCase().includes(q));
+ $("#pr").innerHTML=cm.map(c=>`<button data-x="${c[1]}">${c[0]}</button>`).join("")+all().filter(o=>o.name.toLowerCase().includes(q)).slice(0,8).map(o=>`<button data-id="${esc(o.id)}">${dot(o.sev)}${o.k}: ${esc(o.name)}</button>`).join("")}
+function xlt(id){const p=$("#"+id),on=!p.classList.contains("xl");$$(".holo").forEach(h=>{h.classList.remove("xl");h.style.left=h.style.top=""});p.classList.toggle("xl",on);document.body.classList.toggle("xo",on)}
+$$(".fb").forEach(b=>b.innerHTML=`<input data-f="q" placeholder="Filter by name" aria-label="Filter by name"><select data-f="ns" aria-label="Namespace"></select><select data-f="st" aria-label="Status"><option value="">Any status</option><option value="0">Healthy</option><option value="1">Warning</option><option value="2">Critical</option></select>`);
 
-    var known = {};
-    var html = "";
-    function dots(list) {
-      return list.map(function (c) {
-        var sev = Math.min(c.severity, 2);
-        var cls = "dot" + (sev === 2 ? " crit" : "") + (selected === c.id ? " sel" : "");
-        return '<button class="' + cls + '" data-id="' + esc(c.id) + '" style="background:' + COLORS[sev] +
-          '" title="' + esc(eng ? name(c) : label(c)) + '" aria-label="' + esc(name(c) + ": " + label(c)) + '"></button>';
-      }).join("");
-    }
-    decks.forEach(function (d, i) {
-      known[d.ref.name] = true;
-      var mine = crew.filter(function (c) { return c.parentId === d.ref.name; });
-      html += '<div class="deck"><div class="name" title="' + esc(d.ref.name) + '">' +
-        esc(eng ? d.ref.name : "Deck " + (i + 1)) + '</div><div class="crew">' + dots(mine) + "</div></div>";
-    });
-    var loose = crew.filter(function (c) { return !known[c.parentId]; });
-    if (loose.length) {
-      html += '<div class="deck"><div class="name">Unassigned</div><div class="crew">' + dots(loose) + "</div></div>";
-    }
-    $("ship").innerHTML = html + '<div class="engines"></div>';
+document.addEventListener("click",e=>{const t=e.target.closest("[data-id],[data-cat],[data-tab],[data-a],[data-x],[data-copy]");if(!t)return;const d=t.dataset;
+ if(d.id){sel=d.id;pal(0);renderAll()}else if(d.cat){open[d.cat]=!open[d.cat];left()}else if(d.tab){tab=d.tab;insp()}
+ else if(d.a){const p=t.closest(".holo");d.a==="min"?p.classList.toggle("min"):xlt(p.id)}else if(d.x){pal(0);xlt(d.x)}
+ else if("copy" in d&&navigator.clipboard)navigator.clipboard.writeText(kc(byId(sel)||M.cl))});
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.f;if(!k)return;f[k]=e.target.value;$$(`[data-f="${k}"]`).forEach(x=>x.value=f[k]);left();right()});
+$("#pi").oninput=e=>pl(e.target.value);$("#pi").onkeydown=e=>{if(e.key==="Enter"){const b=$("#pr button");b&&b.click()}};
+$("#po").onclick=e=>{if(e.target.id==="po")pal(0)};$("#gs").onfocus=()=>{$("#gs").blur();pal(1)};$("#pb0").onclick=()=>pal(1);
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();pal(1)}else if(e.key==="Escape"){pal(0);const x=$(".holo.xl");x&&xlt(x.id)}else if(e.altKey&&"123".includes(e.key))xlt("LRI"[e.key-1])});
+let dr=null;document.addEventListener("pointerdown",e=>{const h=e.target.closest(".xl .hd");if(!h||e.target.closest("button"))return;const r=h.parentElement.getBoundingClientRect();dr={p:h.parentElement,x:e.clientX-r.left,y:e.clientY-r.top}});
+addEventListener("pointermove",e=>{if(dr){dr.p.style.left=e.clientX-dr.x+"px";dr.p.style.top=e.clientY-dr.y+"px"}});addEventListener("pointerup",()=>dr=null);
 
-    var trouble = crew.filter(function (c) { return c.severity >= 2; });
-    $("crit").innerHTML = trouble.length
-      ? trouble.map(function (c) {
-          return '<button data-id="' + esc(c.id) + '"><span class="chip" style="background:' + COLORS[2] + '"></span>' +
-            esc(eng ? name(c) : label(c) + " · " + name(c)) + "</button>";
-        }).join("")
-      : '<div class="muted">No fires on board.</div>';
+function opts(){const v=M.nss.map(n=>`<option value="${esc(n.name)}">${esc(n.name)}</option>`).join(""),h='<option value="">All namespaces</option>'+v;
+ $$('select[data-f="ns"]').forEach(s=>{s.innerHTML=h;s.value=f.ns});$("#cl").innerHTML=`<option>${esc(M.cl.name)}</option>`;$("#env").textContent=M.cl.name==="demo"?"Demo":"Environment unknown"}
+function load(){fetch("/api/state",{cache:"no-store"}).then(r=>r.json()).then(d=>{d=d||[];const s=JSON.stringify(d),was=online;online=true;$("#conn").className="lamp on";
+  if(s!==sig||!was){sig=s;D=d;model();opts();if((!picked&&M.pods.length)||!byId(sel)){const b=M.pods.find(p=>p.sev>1)||M.pods[0];sel=b?b.id:"cl";picked=true}renderAll()}}).catch(()=>{if(online){online=false;$("#conn").className="lamp";model();renderAll()}})}
+setInterval(()=>{step();if($("#spk"))spk();const o=byId(sel);
+ if(o&&o.k==="Pod"){const b=logs[sel]=logs[sel]||[];if(!paused){b.push(gen(o));if(b.length>300)b.shift();if(tab==="Logs"&&$("#lg"))lrender()}}},1500);
+setInterval(()=>$("#clk").textContent=new Date().toLocaleTimeString(),1000);setInterval(load,3000);
 
-    var s = data.filter(function (e) { return e.id === selected; })[0];
-    $("detail").innerHTML = s
-      ? "<dl><dt>Name</dt><dd>" + esc(name(s)) + "</dd><dt>Status</dt><dd>" + esc(label(s)) +
-        "</dd><dt>Kind</dt><dd>" + esc(s.ref.kind) + "</dd><dt>Namespace</dt><dd>" + esc(s.ref.namespace || "-") +
-        "</dd><dt>Cluster</dt><dd>" + esc(s.ref.cluster) + "</dd><dt>Version</dt><dd>" + esc(s.version) + "</dd></dl>"
-      : "Tap a crew dot to inspect it.";
-  }
-
-  function setMode(m) {
-    mode = m;
-    $("mb").className = m === "bridge" ? "on" : "";
-    $("me").className = m === "engineering" ? "on" : "";
-    render();
-  }
-
-  function load() {
-    fetch("/api/state", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { data = d || []; offline = false; render(); })
-      .catch(function () { offline = true; render(); });
-  }
-
-  $("mb").onclick = function () { setMode("bridge"); };
-  $("me").onclick = function () { setMode("engineering"); };
-  document.addEventListener("click", function (ev) {
-    var t = ev.target.closest("[data-id]");
-    if (t) { selected = t.getAttribute("data-id"); render(); }
-  });
-  $("stations").innerHTML = STATIONS.map(function (s) {
-    return '<button disabled title="Coming soon">' + esc(s) + "</button>";
-  }).join("");
-
-  load();
-  setInterval(load, 2000);
-})();
+const cv=$("#sky"),cx=cv.getContext("2d"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches;let W,H,S=[],px=0,py=0;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;S=Array.from({length:200},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*3+.5,a:Math.random()*.6+.3}))}
+function sky(){cx.clearRect(0,0,W,H);cx.fillStyle="#cfe6ff";S.forEach(s=>{if(!rm){s.x-=s.z*.05;if(s.x<0)s.x=W}cx.globalAlpha=s.a;cx.fillRect((s.x+px*s.z*8+W)%W,s.y+py*s.z*5,s.z*.7,s.z*.7)});if(!rm)requestAnimationFrame(sky)}
+addEventListener("mousemove",e=>{px=e.clientX/W-.5;py=e.clientY/H-.5});addEventListener("resize",()=>{size();if(rm)sky()});
+size();sky();left();right();insp();load();
 </script>
 </body>
 </html>
