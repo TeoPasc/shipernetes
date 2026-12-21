@@ -1,4 +1,4 @@
-// Package web embeds the cockpit page so the whole app ships as one binary.
+// Package web embeds the Command Deck page so the app ships as one binary.
 package web
 
 import _ "embed"

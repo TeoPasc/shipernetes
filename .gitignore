@@ -2,4 +2,8 @@ bin/
 node_modules/
 web/dist/
 *.db
+*.db-wal
+*.db-shm
+data/
+config.yaml
 .DS_Store

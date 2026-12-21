@@ -1,13 +1,8 @@
 # Shipernetes
 
-A Kubernetes management UI styled as a spaceship cockpit. Fun to use, honest about what is really happening in your cluster.
+A Kubernetes management UI styled as a spaceship command deck. Fun to use, honest about what is really happening in your cluster.
 
-- **Bridge view:** the cluster as a ship (nodes are decks, pods are crew).
-- **Engineering view:** the real names and details, one toggle away.
-- **Damage control:** incident diagnosis with evidence-backed findings.
-- **Ship's log:** event timeline with replay.
-
-> Status: early skeleton (milestone M0). Demo mode only.
+> Status: early. Milestones M1.1 (foundation) and M1.3 (sign-in and permissions) are in place. Kubernetes connectivity arrives in M1.2, so today the app shows either simulated demo data or a clear "not configured" state.
 
 ## Try it
 
@@ -16,16 +11,21 @@ go run ./cmd/shipernetes --demo
 # open http://localhost:8080
 ```
 
-On Linux and macOS you can also use `make run-demo`.
+Without `--demo` the app starts in the "not configured" state and shows no cluster data. Copy `config.example.yaml` to `config.yaml` and pass `--config config.yaml` to add integrations.
+
+## Checks
+
+```
+go vet ./...
+go test ./...
+go run ./cmd/shipernetes audit verify
+```
+
+`audit verify` checks that the audit log has not been altered.
 
 ## Roadmap
 
-1. M0: skeleton, demo mode and cockpit page
-2. M1: live read-only view of one cluster
-3. M2: Damage control with three rules (OOM, image pull, probe failure)
-4. M3: event store, Ship's log and replay
-5. M4: action gateway with dry-run, confirm and audit
-6. M5: incident reports and drill mode
+See `docs/ROADMAP.md`.
 
 ## License
 

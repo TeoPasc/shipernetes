@@ -51,7 +51,7 @@ pre,.lg{margin:0;font:12px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pr
 .rn rect{fill:rgba(16,26,60,.9);stroke:var(--c);stroke-width:1}.rn text{fill:var(--ink);font-size:12px}.rn{cursor:pointer}.rn:hover rect{fill:rgba(95,227,255,.2)}
 .lnk{stroke:var(--b);stroke-width:1.2;fill:none;opacity:.7}
 #po{position:fixed;inset:0;z-index:50;background:rgba(2,4,12,.6);display:flex;justify-content:center;padding-top:14vh}
-#po[hidden]{display:none}#pb{width:min(560px,92vw);align-self:flex-start}#pb input{width:100%;padding:9px}#pr button{display:block;width:100%;text-align:left;border:0;border-radius:0}
+#login{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(2,4,12,.88)}#login[hidden]{display:none}#po[hidden]{display:none}#pb{width:min(560px,92vw);align-self:flex-start}#pb input{width:100%;padding:9px}#pr button{display:block;width:100%;text-align:left;border:0;border-radius:0}
 @media(max-width:900px){body{overflow:auto;height:auto}main{display:block;height:auto}.holo{margin-bottom:14px;max-height:75vh;transform:none!important}.pil{display:none}.holo.xl{left:2%;width:96%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -66,13 +66,14 @@ pre,.lg{margin:0;font:12px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pr
 <input id="gs" placeholder="Search resources" aria-label="Global search">
 <button id="pb0" title="Command palette">Ctrl K</button>
 <button title="Critical alerts">Alerts <i id="bn">0</i></button>
-<span class="mu">Operator</span><span class="lamp" id="conn" title="API connection"></span><span id="clk" class="mu"></span>
+<span class="mu" id="usr">Operator</span><button id="lo" hidden>Sign out</button><span class="lamp" id="conn" title="API connection"></span><span id="clk" class="mu"></span>
 </header>
 <main>
 <section class="holo" id="L"><div class="hd"><h2>Infrastructure</h2><span><button data-a="min" aria-label="Minimize">&minus;</button><button data-a="xl" aria-label="Expand">&#x2922;</button></span></div><div class="fb"></div><div class="bd" id="Lb"></div></section>
 <section class="holo" id="R"><div class="hd"><h2>Operations</h2><span><button data-a="min" aria-label="Minimize">&minus;</button><button data-a="xl" aria-label="Expand">&#x2922;</button></span></div><div class="fb"></div><div class="bd" id="Rb"></div></section>
 <section class="holo" id="I"><div class="hd"><h2>Resource inspector</h2><span><button data-a="min" aria-label="Minimize">&minus;</button><button data-a="xl" aria-label="Expand">&#x2922;</button></span></div><div class="fb"></div><div class="bd" id="Ib"></div></section>
 </main>
+<div id="login" hidden><div class="holo" style="padding:24px;max-width:420px"><h2 style="margin:0 0 8px;font:600 18px var(--f);color:var(--c)">Access required</h2><p id="lmsg" class="mu"></p><a id="lbtn" href="/auth/login"><button>Sign in</button></a></div></div>
 <div id="po" hidden><div id="pb" class="holo"><input id="pi" placeholder="Find a resource or type a command" aria-label="Command palette"><div id="pr"></div></div></div>
 
 <script>
@@ -82,6 +83,7 @@ const ST={on_duty:"Running",boarding:"Pending",fire_on_deck:"CrashLoopBackOff",o
 const SN=["Healthy","Warning","Critical"],NA=["StatefulSets","DaemonSets","ReplicaSets","Services","Ingress","Gateway API","ConfigMaps","Secrets","Persistent Volumes","PV Claims","Jobs","CronJobs","Network Policies","Service Accounts","RBAC","Events","Custom Resources"];
 const TABS={Pod:["Overview","Describe","Logs","Events","YAML","Containers","Metrics","Networking","Storage","Related"],Node:["Overview","Describe","Events","YAML","Metrics","Related"],Deployment:["Overview","Describe","Events","YAML","Metrics","Related"],Namespace:["Overview","Events","YAML","Related"],Cluster:["Overview","Events","Related"]};
 let D=[],M={cl:{k:"Cluster",id:"cl",name:"-",sev:0,st:"Unknown"},nodes:[],pods:[],deps:[],nss:[]},sel="cl",tab="Overview",f={q:"",ns:"",st:""},open={Nodes:1,Pods:1},paused=false,online=false,sig="",picked=false;
+let MODE={},MS="";
 const ser={},logs={},dot=s=>`<i class="d d${s}"></i>`,mx=a=>Math.max(0,...a);
 
 function model(){
@@ -105,7 +107,7 @@ const dads=o=>o.k==="Pod"?[M.nodes.find(n=>n.name===o.node),o.dep,M.nss.find(n=>
 const kc=o=>o.k==="Cluster"?"kubectl cluster-info":`kubectl get ${o.k.toLowerCase()} ${o.name}${o.ns?" -n "+o.ns:""} -o yaml`;
 
 function left(){
- const c=M.cl,ov=[["Cluster",c.name],["Health",SN[c.sev]],["API server",online?"Reachable":"Unreachable"],["Version","\u2014"],["Provider","\u2014"],["Nodes",M.nodes.length],["Active namespaces",M.nss.length],["CPU / memory","\u2014"]];
+ const c=M.cl,ov=[["Mode",MODE.message||"\u2014"],["Cluster",c.name],["Health",SN[c.sev]],["API server",online?"Reachable":"Unreachable"],["Version","\u2014"],["Provider","\u2014"],["Nodes",M.nodes.length],["Active namespaces",M.nss.length],["CPU / memory","\u2014"]];
  const cats=[["Clusters",[c]],["Nodes",M.nodes],["Namespaces",M.nss],["Pods",M.pods],["Deployments",M.deps]];
  $("#Lb").innerHTML=`<div class="kv">${ov.map(([k,v])=>`<span>${k}</span><b>${esc(v)}</b>`).join("")}</div><div class="sep"></div>`+
  cats.map(([n,a])=>`<div class="cat"><button data-cat="${n}">${open[n]?"\u25be":"\u25b8"}&nbsp;${n}<em>${a.length}</em>${dot(mx(a.map(o=>o.sev)))}</button>${open[n]?a.filter(ok).map(o=>`<button class="it${sel===o.id?" on":""}" data-id="${esc(o.id)}">${dot(o.sev)}${esc(o.name)}</button>`).join("")||'<div class="mu it">No matches</div>':""}</div>`).join("")+
@@ -115,6 +117,7 @@ function sers(k,b,a){const s=ser[k]=ser[k]||Array.from({length:40},(_,i)=>b+Math
 function step(){Object.keys(ser).forEach(k=>{const s=ser[k];s.push(Math.max(3,Math.min(97,s[s.length-1]+(Math.random()-.5)*8)));if(s.length>40)s.shift()})}
 function spark(a,c="#5fe3ff"){const p=a.map((v,i)=>(i*120/(a.length-1)).toFixed(1)+","+(30-v*.3).toFixed(1)).join(" ");return `<svg class="sp1" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
 function spk(){
+ if(!$("#spk"))return;
  const g=[["CPU","cpu",40,8],["Memory","mem",55,6],["Disk","dsk",35,3],["Network","net",30,12]],t=[["Latency","lat",30,10,"#8a63ff"],["Error rate","err",10,5,"#ff5d73"]];
  $("#spk").innerHTML=g.map(([n,k,b,a])=>{const s=sers("g"+k,b,a);return `<div class="row"><span>${n}</span><div style="flex:1">${spark(s)}</div><b>${s[s.length-1].toFixed(0)}%</b></div>`}).join("")+
  t.map(([n,k,b,a,c])=>{const s=sers("g"+k,b,a);return `<div class="row"><span>${n}</span><div style="flex:1">${spark(s,c)}</div><b>${s[s.length-1].toFixed(0)}</b></div>`}).join("");
@@ -125,7 +128,7 @@ function right(){
  $("#bn").textContent=c(2);
  $("#Rb").innerHTML=`<h3>Cluster health</h3><div class="kv"><span>Nodes ready</span><b>${rd}/${M.nodes.length}</b><span>Pods healthy</span><b>${c(0)}/${P.length}</b><span>Pending</span><b>${P.filter(p=>p.st==="Pending").length}</b><span>Failed</span><b>${c(2)}</b><span>Restarts</span><b>\u2014</b></div>
  <h3>Live alerts</h3>${al.map(p=>`<button class="al" data-id="${esc(p.id)}">${dot(p.sev)}<b>${p.st==="Pending"?"Pending pod":p.st}</b><span class="mu">${esc(p.name)}</span><em>${p.sev>1?"Critical":"Warning"}</em></button>`).join("")||'<div class="mu">No active alerts.</div>'}
- <h3>Monitoring (simulated)</h3><div id="spk"></div><p class="mu">Charts are simulated until live metrics are connected.</p>`;
+ ${MODE.mode==="simulation"?'<h3>Monitoring (simulated)</h3><div id="spk"></div><p class="mu">Charts are simulated until live metrics are connected.</p>':'<h3>Monitoring</h3><p class="mu">Metrics are not connected. A Prometheus integration arrives in milestone M2.</p>'}`;
  spk();
 }
 
@@ -191,8 +194,13 @@ let dr=null;document.addEventListener("pointerdown",e=>{const h=e.target.closest
 addEventListener("pointermove",e=>{if(dr){dr.p.style.left=e.clientX-dr.x+"px";dr.p.style.top=e.clientY-dr.y+"px"}});addEventListener("pointerup",()=>dr=null);
 
 function opts(){const v=M.nss.map(n=>`<option value="${esc(n.name)}">${esc(n.name)}</option>`).join(""),h='<option value="">All namespaces</option>'+v;
- $$('select[data-f="ns"]').forEach(s=>{s.innerHTML=h;s.value=f.ns});$("#cl").innerHTML=`<option>${esc(M.cl.name)}</option>`;$("#env").textContent=M.cl.name==="demo"?"Demo":"Environment unknown"}
-function load(){fetch("/api/state",{cache:"no-store"}).then(r=>r.json()).then(d=>{d=d||[];const s=JSON.stringify(d),was=online;online=true;$("#conn").className="lamp on";
+ $$('select[data-f="ns"]').forEach(s=>{s.innerHTML=h;s.value=f.ns});$("#cl").innerHTML=`<option>${esc(M.cl.name)}</option>`}
+function envBadge(){const m=MODE.mode;$("#env").textContent=m==="simulation"?"Simulation mode":m==="not_configured"?"Not configured":m==="live"?"Live":"Environment unknown";$("#env").title=(MODE.message||"")+(MODE.warning?" "+MODE.warning:"");$("#lo").hidden=MODE.auth!=="oidc"}
+function gate(c){$("#login").hidden=false;$("#lmsg").textContent=c===401?"Sign in to view this cluster.":"Your account has no access yet. Ask an administrator to grant you a role.";$("#lbtn").hidden=c!==401}
+let ME=false;function who(){if(ME)return;ME=true;fetch("/api/v1/me",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(u=>{if(u)$("#usr").textContent=u.name||u.email||u.id}).catch(()=>{ME=false})}
+$("#lo").onclick=()=>fetch("/auth/logout",{method:"POST",headers:{"X-Shipernetes-CSRF":"1"}}).then(()=>location.reload());
+function load(){fetch("/api/v1/mode",{cache:"no-store"}).then(r=>r.json()).then(m=>{const k=JSON.stringify(m);if(k!==MS){MS=k;MODE=m;envBadge();left();right()}}).catch(()=>{});
+ fetch("/api/state",{cache:"no-store"}).then(r=>{if(r.status===401||r.status===403){gate(r.status);return null}$("#login").hidden=true;return r.json()}).then(d=>{if(d===null)return;who();d=d||[];const s=JSON.stringify(d),was=online;online=true;$("#conn").className="lamp on";
   if(s!==sig||!was){sig=s;D=d;model();opts();if((!picked&&M.pods.length)||!byId(sel)){const b=M.pods.find(p=>p.sev>1)||M.pods[0];sel=b?b.id:"cl";picked=true}renderAll()}}).catch(()=>{if(online){online=false;$("#conn").className="lamp";model();renderAll()}})}
 setInterval(()=>{step();if($("#spk"))spk();const o=byId(sel);
  if(o&&o.k==="Pod"){const b=logs[sel]=logs[sel]||[];if(!paused){b.push(gen(o));if(b.length>300)b.shift();if(tab==="Logs"&&$("#lg"))lrender()}}},1500);

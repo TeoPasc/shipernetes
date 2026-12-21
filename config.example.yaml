@@ -1,0 +1,40 @@
+# Copy to config.yaml and run: go run ./cmd/shipernetes --config config.yaml --demo
+server:
+  addr: "127.0.0.1:8080"      # auth.mode none is only allowed on a loopback address
+
+store:
+  driver: sqlite
+  path: "data/shipernetes.db"
+
+auth:
+  mode: none                  # none (local development, loopback only) | oidc
+  sessionHours: 8
+  # For oidc, set mode: oidc and fill in the block below. The client secret is a reference, never a value.
+  # bootstrapAdmins receive the global admin role the first time they sign in with that verified email.
+  # oidc:
+  #   issuer: "https://idp.example.com"
+  #   clientId: "shipernetes"
+  #   clientSecretRef: "env:OIDC_CLIENT_SECRET"
+  #   redirectUrl: "https://shipernetes.example.com/auth/callback"   # https required unless localhost
+  # bootstrapAdmins:
+  #   - "you@example.com"
+
+# Clusters are connected in milestone M1.2. Listing them now only names them.
+clusters: []
+#  - name: dev
+#    kubeconfig: "C:\\Users\\YOU\\.kube\\k3s.yaml"
+#    environment: development   # development | staging | production
+
+# Optional integrations. Secrets are references, never values: env:NAME or file:PATH
+integrations: []
+#  - id: prometheus
+#    kind: http-health
+#    name: Prometheus
+#    config:
+#      url: "http://localhost:9090/-/ready"
+#  - id: loki
+#    kind: http-health
+#    name: Loki
+#    config:
+#      url: "http://localhost:3100/ready"
+#    secretRef: "env:LOKI_TOKEN"   # optional bearer token
